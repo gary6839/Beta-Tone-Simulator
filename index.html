@@ -529,8 +529,40 @@
     #tone-sim .controls.knobs small { display: none; }
     #tone-sim .controls.knobs .control-group { margin-bottom: 6px; }
     #tone-sim #compare { grid-column: 2; grid-row: 3; }
-    #tone-sim #setup-fold, #tone-sim #circuit-fold, #tone-sim .audio-bar { grid-column: 1 / -1; }
+    #tone-sim #setup-fold, #tone-sim #circuit-fold, #tone-sim .audio-bar, #tone-sim .ph-circ-bar { grid-column: 1 / -1; }
     #tone-sim .container > .copyright { grid-column: 1 / -1; }
+  }
+  /* BETA b8 (Dec 5): phone main page. No title; the two readouts sit inside the graph; Tone and Volume right
+     under it; Setup and the circuit open as full-screen see-through overlays, closed by tapping their title bar. */
+  #tone-sim .ph-circ-bar { display: none; }
+  @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) {
+    #tone-sim .header h1 { display: none; }
+    #tone-sim .header { justify-content: flex-end; min-height: 0; margin: 0 0 4px; }
+    #tone-sim .help-btn { padding: 3px 10px; font-size: 0.78rem; }
+    #tone-sim .pin-top { position: relative; }
+    #tone-sim .pin-top .tiles { position: absolute; z-index: 3; top: 12px; left: 48px; right: 12px; display: flex !important; gap: 14px; margin: 0; pointer-events: none; }
+    #tone-sim .pin-top .tiles .tile { border: none !important; padding: 0 !important; margin: 0; background: none; flex: 0 1 auto; }
+    #tone-sim .pin-top .tiles .k { font-size: 0.68rem; line-height: 1.1; }
+    #tone-sim .pin-top .tiles .v { font-size: 0.86rem; font-weight: bold; line-height: 1.15; }
+    #tone-sim .pin-top .tiles .n, #tone-sim .pin-top .tiles-note { display: none !important; }
+    #tone-sim .pin-top .graph-wrapper:not(.circuit-wrapper) { padding-top: 34px; }
+    #tone-sim .pin-top .graph-title .gt-text { display: none; }
+    #tone-sim .pin-top > #graphWrap { order: 1; } #tone-sim .pin-top .knobs { order: 2; } #tone-sim .pin-top .cmp-bar { order: 3; } #tone-sim .pin-top .cmp-wrap { order: 4; }
+    /* Setup no longer swaps the graph for the circuit: the graph stays put behind the Setup overlay */
+    #tone-sim.setup-mode .pin-top .graph-wrapper:not(.circuit-wrapper) { display: block !important; }
+    #tone-sim.setup-mode .pin-top .cmp-wrap, #tone-sim.setup-mode .pin-top .cmp-bar { display: revert !important; }
+    #tone-sim .pin-top .circuit-wrapper { display: none !important; }
+    #tone-sim #setup-fold[open] { position: fixed; inset: 0; z-index: 80; margin: 0; border-radius: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+      background: rgba(240, 228, 205, 0.93); }
+    body.t-cr #tone-sim #setup-fold[open] { background: rgba(34, 24, 18, 0.93); }
+    #tone-sim #setup-fold[open] > summary { position: sticky; top: 0; z-index: 2; background: var(--page, #efe2c8); border-bottom: 1px solid var(--line, #b9a07a); }
+    #tone-sim .ph-circ-bar { display: block; order: 3; width: 100%; margin: 0 0 12px; padding: 14px 16px; text-align: left; font: inherit; font-weight: bold; font-style: italic; font-size: 1.05rem;
+      color: inherit; background: var(--panel, #f3e7cf); border: 1px solid var(--line, #b9a07a); border-radius: 8px; cursor: pointer; }
+    #tone-sim .ph-circ-bar .fold-hint { display: block; font-weight: normal; font-style: normal; font-size: 0.8rem; opacity: 0.75; }
+    #tone-sim #circuit-fold { display: none !important; }
+    #tone-sim .circ-zoom { background: rgba(240, 228, 205, 0.93) !important; }
+    body.t-cr #tone-sim .circ-zoom { background: rgba(34, 24, 18, 0.93) !important; }
+    #tone-sim .circ-zoom .cz-head { cursor: pointer; }
   }
   /* BETA b4 (Dec 5): edit the values in the enlarged circuit */
   #tone-sim .cv-edit-h { margin-top: 0; }
@@ -747,6 +779,7 @@
         <button type="button" class="done-btn" id="done-btn">✓ Done: close Setup</button>
       </div>
     </details>
+    <button type="button" class="ph-circ-bar" id="phCircBar">Circuit model <span class="fold-hint">Tap to see how it's wired and what each part does</span></button>
     <details class="fold circuit-fold" id="circuit-fold" open>
       <summary><span class="fold-title">Circuit model</span> <span class="fold-hint">the part you are changing lights up</span></summary>
       <div class="fold-body">
@@ -926,7 +959,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b7 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b8 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2050,6 +2083,9 @@
   var foldHint = document.getElementById('fold-hint');
   var doneBtn = document.getElementById('done-btn');
   var toneSim = document.getElementById('tone-sim');
+  // BETA b8 (phones): the Circuit model bar opens the full-screen circuit; tapping an overlay's title bar closes it
+  document.getElementById('phCircBar').addEventListener('click', function () { document.getElementById('circZ').click(); });
+  document.querySelector('#circZoom .cz-head').addEventListener('click', function (e) { if (window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-height: 500px)').matches && !e.target.closest('button:not(.cz-close)')) document.getElementById('circClose').click(); });
   function updateFoldHint() {
     foldHint.textContent = setupFold.open
       ? 'Tap to close'
@@ -2081,7 +2117,11 @@
   knobsEl.parentNode.insertBefore(knobsHome, knobsEl); cmpEl.parentNode.insertBefore(cmpHome, cmpEl);
   function placePinned() {
     if (czOpen) return;   // the expanded view holds the knobs until it closes
-    if (phoneMQ && phoneMQ.matches) { pinTopEl.appendChild(cmpEl); pinTopEl.appendChild(knobsEl); }
+    if (phoneMQ && phoneMQ.matches) {
+      // BETA b8: on phones Tone and Volume come right under the graph, Add to comparison after them (iPad unchanged)
+      if (window.matchMedia('(max-width: 599px)').matches) { pinTopEl.appendChild(knobsEl); pinTopEl.appendChild(cmpEl); }
+      else { pinTopEl.appendChild(cmpEl); pinTopEl.appendChild(knobsEl); }
+    }
     else { knobsHome.parentNode.insertBefore(knobsEl, knobsHome.nextSibling); cmpHome.parentNode.insertBefore(cmpEl, cmpHome.nextSibling); }
     if (typeof placeCircuit === 'function' && circuitEl) placeCircuit();
     if (lastDbs) redrawGraph();

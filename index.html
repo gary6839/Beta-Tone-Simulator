@@ -483,6 +483,44 @@
   body.themed #tone-sim[data-tab="pickup"] .part-pickup, body.themed #tone-sim[data-tab="pots"] .part-vol, body.themed #tone-sim[data-tab="pots"] .part-tone,
   body.themed #tone-sim[data-tab="wiring"] .part-tone, body.themed #tone-sim[data-tab="wiring"] .part-bleed, body.themed #tone-sim[data-tab="cable"] .part-cable { stroke: var(--accent); }
   body.themed .why-backdrop { background: rgba(30,20,10,0.45); }
+  /* BETA b6 (Dec 5): enlarged graph on every screen: no tip paragraph or start note; Tone and Volume right
+     under the table and Play; the selected curve's parts fold under a button. Opened, they float over the
+     graph, see-through (iPad and computer), or open in place (phones). */
+  #tone-sim .cz .cz-tip, #tone-sim .cz .g-hint { display: none !important; }
+  #tone-sim .cz-side { display: flex; flex-direction: column; }
+  #tone-sim .cz-side > #czTable { order: 1; } #tone-sim .cz-side > .cz-play { order: 2; } #tone-sim .cz-side > .cz-what { order: 3; }
+  #tone-sim .cz-side > #czCtl { order: 4; } #tone-sim .cz-side > .cz-edit { order: 5; }
+  #tone-sim .ce-fold { display: block; width: 100%; margin: 6px 0 2px; padding: 8px 10px; font: inherit; font-size: 0.9rem; font-weight: bold; text-align: left; color: var(--accent, #9a3a22); background: transparent; border: 1px solid var(--accent, #9a3a22); border-radius: 6px; cursor: pointer; }
+  #tone-sim .cz-edit:not(.open) .ce-pop { display: none !important; }
+  body.t-cr #tone-sim .ce-pop.floating { background: rgba(38, 27, 20, 0.82); }
+  #tone-sim .ce-pop-h { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 6px; font-size: 0.9rem; }
+  #tone-sim .ce-pop-x { font: inherit; border: none; background: transparent; color: inherit; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
+  #tone-sim #czGraph { position: relative; }
+  #tone-sim .ce-pop.floating { position: absolute; z-index: 5; left: 12px; bottom: 12px; width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 8px 12px 10px; border: 1px solid var(--accent, #9a3a22); border-radius: 8px;
+    background: rgba(248, 238, 218, 0.82); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  /* Phone turned sideways: the graph on the left, the knobs and Add beside it, the rest below */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #tone-sim .container { display: grid !important; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 14px; align-items: start; }
+    #tone-sim .header { grid-column: 1 / -1; margin-bottom: 4px; }
+    #tone-sim .header h1 { font-size: 1.2rem; }
+    #tone-sim .help-btn { padding: 4px 10px; font-size: 0.8rem; }
+    #tone-sim .help-panel { grid-column: 1 / -1; }
+    #tone-sim .pin-top { grid-column: 1; grid-row: 2 / span 2; margin: 0; }
+    #tone-sim .tiles { margin-bottom: 4px; }
+    #tone-sim .tiles .tile { padding: 2px 0 4px; }
+    #tone-sim .tiles .n { display: none; }
+    #tone-sim .tiles .v { font-size: 1.05rem; }
+    #tone-sim .graph-wrapper { padding: 4px 6px; }
+    #tone-sim .graph-wrapper .graph-title { display: none; }
+    #tone-sim .graph-wrapper svg.response-graph { height: calc(100vh - 150px) !important; width: 100% !important; }
+    #tone-sim .graph-wrapper .g-hint { display: none; }
+    #tone-sim .controls.knobs { grid-column: 2; grid-row: 2; margin: 0; padding: 8px 10px; }
+    #tone-sim .controls.knobs small { display: none; }
+    #tone-sim .controls.knobs .control-group { margin-bottom: 6px; }
+    #tone-sim #compare { grid-column: 2; grid-row: 3; }
+    #tone-sim #setup-fold, #tone-sim #circuit-fold, #tone-sim .audio-bar { grid-column: 1 / -1; }
+    #tone-sim .container > .copyright { grid-column: 1 / -1; }
+  }
   /* BETA b4 (Dec 5): edit the values in the enlarged circuit */
   #tone-sim .cv-edit-h { margin-top: 0; }
   #tone-sim .cv-edit { display: grid; grid-template-columns: minmax(9em, auto) minmax(0, 1fr) minmax(7em, auto); gap: 10px 14px; align-items: center; margin: 6px 0 18px; }
@@ -877,7 +915,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b4 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b6 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -890,6 +928,8 @@
           <p class="cz-tip"><b>One guitar, several knob settings:</b> untick <b>Knobs move all curves</b> at the top of the graph, then on the main page save the same setup at Volume 10, 5 and 3. Each curve keeps its own knobs, so you see how the treble holds up as you roll back.</p>
           <div class="cz-edit" id="czEdit" hidden>
             <p class="cz-edit-t" id="czEditT"></p>
+            <button type="button" class="ce-fold" id="ceFold" aria-expanded="false">Change this curve's parts ▸</button>
+            <div class="ce-pop" id="cePop"><div class="ce-pop-h"><b>Parts of this curve</b><button type="button" class="ce-pop-x" id="cePopX" aria-label="Close parts">✕</button></div>
             <div class="ce-row ce-sl" id="cePBox"><label for="ceP">Pickup <span id="cePVal"></span></label><input type="range" id="ceP" min="4000" max="16000" step="100"></div>
             <div class="ce-row"><span class="ce-l">Tone cap</span><div class="ce-caps" id="ceCaps"><button type="button" data-uf="0.015">.015 µF</button><button type="button" data-uf="0.022">.022 µF</button><button type="button" data-uf="0.047">.047 µF</button></div></div>
             <div class="ce-row ce-sl" id="ceCBox"><label for="ceC">Bleed cap <span id="ceCVal"></span></label><input type="range" id="ceC" min="150" max="2200" step="10"></div>
@@ -897,6 +937,7 @@
             <p class="ce-hint" id="ceVolHint" hidden>A treble bleed has no effect with the volume on 10. Try Volume 5.</p>
             <p class="ce-hint" id="ceToneHint" hidden>The tone cap barely matters with the tone on 10. Try Tone 3.</p>
             <button type="button" class="ce-why" id="ceWhy">ⓘ What these parts do ›</button>
+            </div>
           </div>
           <div id="czCtl"></div></div>
       </div>
@@ -1903,7 +1944,8 @@
   function syncCzEdit() {
     var cz = document.getElementById('cz'); if (!cz || cz.hidden) return;
     var p = listenPin && pins.indexOf(listenPin) >= 0 ? listenPin : null, follow = !!(followTog && followTog.checked);
-    document.getElementById('czEdit').hidden = !p; cz.classList.toggle('editing', !!p); cz.classList.toggle('frozen', !follow);
+    document.getElementById('czEdit').hidden = !p; cz.classList.toggle('editing', !!p);
+    if (!p && typeof setCeOpen === 'function' && ceHome.classList.contains('open')) setCeOpen(false); cz.classList.toggle('frozen', !follow);
     if (!p) return;
     var allL = pins.map(function (q) { return follow ? q.setupLabel : q.label; });
     document.getElementById('czEditT').innerHTML = 'Changing the saved curve: <b>' + shortLabel(follow ? p.setupLabel : p.label, allL) + '</b>. Tap Live to go back.' + (follow ? '' : ' Its knobs stay where they were saved.');
@@ -2114,6 +2156,26 @@
     c += '<p>A cable reading far above its length × pF/ft is a high-capacitance or damaged cable. Real parts vary by their tolerance; measure before you solder.</p>';
     document.getElementById('cvCheck').innerHTML = c;
   }
+  // BETA b5: on phones the selected curve's parts fold away, so the graph and the Tone and Volume knobs stay in view
+  var cePop = document.getElementById('cePop'), ceHome = document.getElementById('czEdit');
+  var phoneQ = window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-height: 500px)');
+  function placeCePop() {
+    var open = ceHome.classList.contains('open') && !ceHome.hidden;
+    var target = open && !phoneQ.matches ? document.getElementById('czGraph') : ceHome;
+    if (cePop.parentNode !== target) target.appendChild(cePop);
+    cePop.classList.toggle('floating', target !== ceHome);
+    if (open && target === ceHome) { try { cePop.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }   // phones: bring the parts into view
+  }
+  function setCeOpen(open) {
+    ceHome.classList.toggle('open', open);
+    var f = document.getElementById('ceFold');
+    f.setAttribute('aria-expanded', open ? 'true' : 'false');
+    f.textContent = "Change this curve's parts " + (open ? '▾' : '▸');
+    placeCePop();
+  }
+  document.getElementById('ceFold').addEventListener('click', function () { setCeOpen(!ceHome.classList.contains('open')); });
+  document.getElementById('cePopX').addEventListener('click', function () { setCeOpen(false); });
+  if (phoneQ.addEventListener) phoneQ.addEventListener('change', placeCePop);
   document.getElementById('cvTabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-ct]'); if (b) setCvTab(b.getAttribute('data-ct')); });
   // BETA b4: change the values right in the enlarged circuit. Each control drives the matching Setup control,
   // so Setup, the graph, the drawing and saved curves all stay in step.

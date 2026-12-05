@@ -483,6 +483,28 @@
   body.themed #tone-sim[data-tab="pickup"] .part-pickup, body.themed #tone-sim[data-tab="pots"] .part-vol, body.themed #tone-sim[data-tab="pots"] .part-tone,
   body.themed #tone-sim[data-tab="wiring"] .part-tone, body.themed #tone-sim[data-tab="wiring"] .part-bleed, body.themed #tone-sim[data-tab="cable"] .part-cable { stroke: var(--accent); }
   body.themed .why-backdrop { background: rgba(30,20,10,0.45); }
+  /* BETA b3 (Dec 5): on/off switches, the same as the Coil Split Lab's */
+  #tone-sim .tgl-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  #tone-sim .tgl-lbl { font-size: 0.92rem; line-height: 1.25; }
+  #tone-sim .tgl-lbl small { display: block; font-size: 0.75rem; opacity: 0.75; }
+  #tone-sim .tgl { position: relative; flex: none; width: 46px; height: 26px; border-radius: 13px; border: 1px solid var(--line, #b9a07a); background: rgba(0,0,0,.08); cursor: pointer; padding: 0; }
+  #tone-sim .tgl::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #6b5a45; transition: transform .15s, background .15s; }
+  #tone-sim .tgl[aria-checked="true"] { background: var(--accent, #9a3a22); border-color: var(--accent, #9a3a22); }
+  #tone-sim .tgl[aria-checked="true"]::after { transform: translateX(20px); background: #fff; }
+  #tone-sim input.sw { -webkit-appearance: none; appearance: none; flex: none; width: 40px; height: 22px; margin: 0 6px 0 0; vertical-align: middle; border-radius: 11px; border: 1px solid var(--line, #b9a07a); cursor: pointer;
+    background: radial-gradient(circle at 11px 50%, #6b5a45 0 8px, transparent 8.5px), rgba(0,0,0,.08); }
+  #tone-sim input.sw:checked { border-color: var(--accent, #9a3a22); background: radial-gradient(circle at calc(100% - 11px) 50%, #fff 0 8px, transparent 8.5px), var(--accent, #9a3a22); }
+  #tone-sim .hide-live { display: inline-flex; align-items: center; }
+  #tone-sim .pot-toggle[hidden], #tone-sim #pIndF[hidden] { display: none !important; }
+  /* BETA b2 (Dec 5): a start note in the graph, a clearer About link */
+  #tone-sim #graphWrap { position: relative; }
+  #tone-sim .g-hint { position: absolute; z-index: 2; top: 44%; left: 14%; right: 30%; margin: 0 auto; max-width: 360px; font: inherit; font-size: 0.88rem; line-height: 1.35; text-align: center; color: inherit; background: var(--panel, #f3e7cf); border: 1px dashed var(--accent, #9a3a22); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  #tone-sim .g-hint b { color: var(--accent, #9a3a22); }
+  #tone-sim .g-hint[hidden] { display: none; }
+  @media (max-width: 599px) { #tone-sim .g-hint { position: static; display: block; max-width: none; width: 100%; margin: 4px 0 6px; font-size: 0.78rem; padding: 5px 8px; } }
+  #tone-sim .audio-about > summary { display: inline-block; list-style: none; font-size: 0.95rem !important; font-weight: bold; opacity: 1 !important; color: var(--accent, #9a3a22); border: 1px solid var(--accent, #9a3a22); border-radius: 18px; padding: 5px 14px; margin-top: 6px; }
+  #tone-sim .audio-about > summary::-webkit-details-marker { display: none; }
+  #tone-sim .audio-about[open] > summary { background: var(--accent, #9a3a22); color: #fff; }
   /* BETA (Dec 4): fewer readouts, sound as buttons like the Coil Split Lab */
   #tone-sim .tiles .beta-hide { display: none; }
   #tone-sim .tiles { grid-template-columns: repeat(2, 1fr); }
@@ -568,7 +590,8 @@
         <div class="p-adv-body">
           <label for="pInd">Inductance (H)</label>
           <div class="p-ind-row"><input type="number" id="pInd" min="0.5" max="20" step="0.01" inputmode="decimal" placeholder="2.5"><button type="button" id="pIndClear">Use estimate</button></div>
-          <div class="kp" role="group" aria-label="Measured at" id="pIndF"><button type="button" data-f="1000" aria-pressed="true">at 1 kHz</button><button type="button" data-f="100" aria-pressed="false">at 100–120 Hz</button></div>
+          <span class="tgl-wrap"><span class="tgl-lbl">Measured at 100–120 Hz<small>off: at 1 kHz</small></span><button type="button" class="tgl" role="switch" id="pIndFTgl" aria-checked="false" aria-label="Measured at 100 to 120 Hz (off: at 1 kHz)"></button></span>
+          <div class="kp" role="group" aria-label="Measured at" id="pIndF" hidden><button type="button" data-f="1000" aria-pressed="true">at 1 kHz</button><button type="button" data-f="100" aria-pressed="false">at 100–120 Hz</button></div>
           <small>From a spec sheet or an LCR meter. Leave it empty to use the estimate from type and resistance. If the spec sheet doesn't say how it was measured, keep 1 kHz.</small>
         </div>
       </details>
@@ -605,7 +628,8 @@
     <div class="controls" style="grid-template-columns:1fr;">
       <div class="control-group">
         <label>Wiring</label>
-        <div class="pot-toggle">
+        <span class="tgl-wrap wire-tgl"><span class="tgl-lbl">50s wiring<small>tone after volume · off: modern, tone before volume</small></span><button type="button" class="tgl" role="switch" id="wireTgl" aria-checked="false" aria-label="50s wiring (off: modern)"></button></span>
+        <div class="pot-toggle" hidden>
           <button type="button" class="wire-btn active" data-wiring="modern">Modern<span class="btn-sub">tone before volume</span></button>
           <button type="button" class="wire-btn" data-wiring="fifties">50s<span class="btn-sub">tone after volume</span></button>
         </div>
@@ -787,7 +811,8 @@
       </div>
       <div class="tiles-note" id="tilesNote" hidden></div>
       <div class="graph-wrapper" id="graphWrap"><button type="button" class="zoom-mark cz-open" aria-label="Expand the graph and the comparison">⤢</button>
-        <div class="graph-title"><span class="gt-text">Frequency Response (dB)</span> <label class="hide-live"><input type="checkbox" id="followKnobs" checked> Knobs move all curves</label><button type="button" class="frozen-note" id="frozenNote" hidden>Saved curves keep their own knobs ⤢</button></div>
+        <div class="graph-title"><span class="gt-text">Frequency Response (dB)</span> <label class="hide-live"><input type="checkbox" class="sw" id="followKnobs" checked> Knobs move all curves</label><button type="button" class="frozen-note" id="frozenNote" hidden>Saved curves keep their own knobs ⤢</button></div>
+        <button type="button" class="g-hint" id="gHint" aria-label="Getting started (tap to close)">Move the <b>Tone</b> and <b>Volume</b> knobs and watch the curve. Tap <b>Play sound</b> to hear it, and open <b>Setup</b> to change the pickup, pots and cap.</button>
         <svg class="response-graph" viewBox="0 0 600 300" style="width:100%; height:auto; display:block;">
           <!-- Vertical gridlines -->
           <line x1="50" y1="10" x2="50" y2="263.3" stroke="#555" />
@@ -834,12 +859,12 @@
         <option value="chord">Open E chord</option>
         <option value="note">Single note</option>
       </select>
-      <details class="audio-about"><summary>About the sound</summary><small class="audio-note">Press Play, then move the Tone and Volume knobs to hear the difference. On iPhone, turn off silent mode. Use headphones or a small Bluetooth speaker: a phone's own speaker can't play the low notes.</small></details>
+      <details class="audio-about"><summary>ⓘ About the sound</summary><small class="audio-note">Press Play, then move the Tone and Volume knobs to hear the difference. On iPhone, turn off silent mode. Use headphones or a small Bluetooth speaker: a phone's own speaker can't play the low notes.</small></details>
     </div>
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.04-b1 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b3 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -1543,6 +1568,9 @@
       : toneCap.pot ? 'Classic pairing is with ' + toneCap.pot + 'k pots' : 'A specialty choice; works with 250k or 500k pots';
     pValDisplay.textContent = kOhm(R_p) + (Lmeas ? ' · ' + Lmeas + ' H measured' : ' · ~' + L.toFixed(1) + ' H');
     pInd.placeholder = (R_p / 1000 * PTYPES[pType].k).toFixed(2);
+    // BETA b3: the on/off switches follow the state they stand for
+    document.getElementById('pIndFTgl').setAttribute('aria-checked', Lfreq === 100 ? 'true' : 'false');
+    document.getElementById('wireTgl').setAttribute('aria-checked', wiring === 'fifties' ? 'true' : 'false');
     kValDisplay.textContent = toneSetting === 1 ? '10.0 (Wide Open)'
       : toneSetting === 0 ? '0.0 (Fully Dark)' : knobText(toneSetting);
     vValDisplay.textContent = volSetting === 1 ? '10.0 (Full)'
@@ -2084,6 +2112,15 @@
   function syncSndSeg() { [].forEach.call(sndSeg.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.s === soundSelect.value ? 'true' : 'false'); }); }
   sndSeg.addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; soundSelect.value = b.dataset.s; soundSelect.dispatchEvent(new Event('change')); });
   syncSndSeg();
+  document.getElementById('pIndFTgl').addEventListener('click', function () { pIndF.querySelector('button[data-f="' + (this.getAttribute('aria-checked') === 'true' ? '1000' : '100') + '"]').click(); });
+  document.getElementById('wireTgl').addEventListener('click', function () { document.querySelector('#tone-sim .wire-btn[data-wiring="' + (this.getAttribute('aria-checked') === 'true' ? 'modern' : 'fifties') + '"]').click(); });
+  // BETA b2: the start note goes away once the user does any of the things it suggests (or taps it)
+  var gHint = document.getElementById('gHint');
+  function dropHint() { gHint.hidden = true; }
+  gHint.addEventListener('click', dropHint);
+  ['toneKnob', 'volKnob'].forEach(function (id) { document.getElementById(id).addEventListener('input', dropHint); });
+  playBtn.addEventListener('click', dropHint);
+  setupFold.querySelector('summary').addEventListener('click', function () { if (!setupFold.open) dropHint(); });   // only when the user opens it (desktop starts with it open)
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCz(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { if (czOpen) redrawGraph(); }, 200); });
   var wideScreen = window.matchMedia ? window.matchMedia('(min-width: 920px)') : null;

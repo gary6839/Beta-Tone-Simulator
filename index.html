@@ -507,6 +507,7 @@
   #tone-sim .ce-pop-h { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 6px; font-size: 0.9rem; }
   #tone-sim .ce-pop-x { font: inherit; border: none; background: transparent; color: inherit; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
   #tone-sim #czGraph { position: relative; }
+  #tone-sim #czGraph > .ce-pop.under { position: static; margin-top: 8px; }
   #tone-sim .ce-pop.floating { position: absolute; z-index: 5; left: 12px; bottom: 12px; width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 8px 12px 10px; border: 1px solid var(--accent, #9a3a22); border-radius: 8px;
     background: rgba(248, 238, 218, 0.82); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
   /* Phone turned sideways: the graph on the left, the knobs and Add beside it, the rest below */
@@ -523,6 +524,7 @@
     #tone-sim .tiles .v { font-size: 1.05rem; }
     #tone-sim .graph-wrapper { padding: 4px 6px; }
     #tone-sim .graph-wrapper .graph-title { display: none; }
+    #tone-sim .cz .graph-wrapper .graph-title { display: flex; }   /* b11: keep the Knobs move all curves switch in the enlarged view */
     #tone-sim .graph-wrapper svg.response-graph { height: calc(100vh - 150px) !important; width: 100% !important; }
     #tone-sim .graph-wrapper .g-hint { display: none; }
     #tone-sim .controls.knobs { grid-column: 2; grid-row: 2; margin: 0; padding: 8px 10px; }
@@ -551,18 +553,25 @@
     /* Setup no longer swaps the graph for the circuit: the graph stays put behind the Setup overlay */
     #tone-sim.setup-mode .pin-top .graph-wrapper:not(.circuit-wrapper) { display: block !important; }
     #tone-sim.setup-mode .pin-top .cmp-wrap, #tone-sim.setup-mode .pin-top .cmp-bar { display: revert !important; }
+    #tone-sim.setup-mode .pin-top .cmp-wrap[hidden] { display: none !important; }
     #tone-sim .pin-top .circuit-wrapper { display: none !important; }
-    #tone-sim #setup-fold[open] { position: fixed; inset: 0; z-index: 80; margin: 0; border-radius: 0; overflow: auto; -webkit-overflow-scrolling: touch;
-      background: rgba(240, 228, 205, 0.93); }
-    body.t-cr #tone-sim #setup-fold[open] { background: rgba(34, 24, 18, 0.93); }
-    #tone-sim #setup-fold[open] > summary { position: sticky; top: 0; z-index: 2; background: var(--page, #efe2c8); border-bottom: 1px solid var(--line, #b9a07a); }
     #tone-sim .ph-circ-bar { display: block; order: 3; width: 100%; margin: 0 0 12px; padding: 14px 16px; text-align: left; font: inherit; font-weight: bold; font-style: italic; font-size: 1.05rem;
       color: inherit; background: var(--panel, #f3e7cf); border: 1px solid var(--line, #b9a07a); border-radius: 8px; cursor: pointer; }
     #tone-sim .ph-circ-bar .fold-hint { display: block; font-weight: normal; font-style: normal; font-size: 0.8rem; opacity: 0.75; }
     #tone-sim #circuit-fold { display: none !important; }
-    #tone-sim .circ-zoom { background: rgba(240, 228, 205, 0.93) !important; }
-    body.t-cr #tone-sim .circ-zoom { background: rgba(34, 24, 18, 0.93) !important; }
     #tone-sim .circ-zoom .cz-head { cursor: pointer; }
+    /* b10: enlarged graph on phones: no "Compare" title, readouts inside the graph */
+    #tone-sim #cz .cz-head { justify-content: space-between; gap: 10px; }
+    #tone-sim #cz .cz-head .hide-live { margin: 0; font-size: 0.85rem; }
+    #tone-sim #cz .cz-head h3 { display: none; }
+    #tone-sim #czGraph .graph-wrapper { position: relative; padding-top: 38px; }
+    #tone-sim #czGraph .graph-title { display: none !important; }
+    #tone-sim #czGraph .tiles { position: absolute; z-index: 3; top: 8px; left: 12px; right: 12px; display: flex !important; justify-content: space-between; margin: 0; pointer-events: none; }
+    #tone-sim #czGraph .tiles .tile:nth-child(2) { text-align: right; }
+    #tone-sim #czGraph .tiles .tile { border: none !important; padding: 0 !important; margin: 0; background: none; flex: 0 1 auto; }
+    #tone-sim #czGraph .tiles .k { font-size: 0.68rem; line-height: 1.1; }
+    #tone-sim #czGraph .tiles .v { font-size: 0.86rem; font-weight: bold; line-height: 1.15; }
+    #tone-sim #czGraph .tiles .n, #tone-sim #czGraph .tiles .beta-hide { display: none !important; }
   }
   /* BETA b4 (Dec 5): edit the values in the enlarged circuit */
   #tone-sim .cv-edit-h { margin-top: 0; }
@@ -959,7 +968,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b8 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b11 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2142,15 +2151,26 @@
   // Expanded compare view: tap the graph or the table
   var czOpen = false, gWrap = document.getElementById('graphWrap'), gHome = document.createComment('graph');
   var cWrap = document.getElementById('cmp-wrap'), cHome = document.createComment('cmp-wrap');
+  var tilesEl = toneSim.querySelector('.tiles'), tilesHome = document.createComment('tiles');
+  var followLbl = document.getElementById('followKnobs').parentNode, followHome = document.createComment('follow');
+  var phoneQ = window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-height: 500px)');
   gWrap.parentNode.insertBefore(gHome, gWrap); cWrap.parentNode.insertBefore(cHome, cWrap);
   function openCz() {
     if (czOpen) return; czOpen = true;
     document.getElementById('czGraph').appendChild(gWrap); document.getElementById('czTable').appendChild(cWrap); document.getElementById('czCtl').appendChild(knobsEl);
+    // BETA b10: on phones the two readouts ride inside the enlarged graph
+    if (phoneQ.matches) {
+      // b11: readouts in the graph's top corners; the switch shares the top row with the close X
+      tilesEl.parentNode.insertBefore(tilesHome, tilesEl); gWrap.insertBefore(tilesEl, gWrap.firstChild);
+      followLbl.parentNode.insertBefore(followHome, followLbl); var hd = document.querySelector('#cz .cz-head'); hd.insertBefore(followLbl, hd.firstChild);
+    }
     document.getElementById('cz').hidden = false; document.body.style.overflow = 'hidden'; redrawGraph(); syncCzEdit();
   }
   function closeCz() {
     if (!czOpen) return; czOpen = false;
     gHome.parentNode.insertBefore(gWrap, gHome.nextSibling); cHome.parentNode.insertBefore(cWrap, cHome.nextSibling);
+    if (tilesHome.parentNode) { tilesHome.parentNode.insertBefore(tilesEl, tilesHome); tilesHome.parentNode.removeChild(tilesHome); }
+    if (followHome.parentNode) { followHome.parentNode.insertBefore(followLbl, followHome); followHome.parentNode.removeChild(followHome); }
     document.getElementById('cz').hidden = true; document.body.style.overflow = ''; placePinned(); redrawGraph();
   }
   [].forEach.call(toneSim.querySelectorAll('.cz-open'), function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openCz(); }); });
@@ -2212,9 +2232,12 @@
   var phoneQ = window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-height: 500px)');
   function placeCePop() {
     var open = ceHome.classList.contains('open') && !ceHome.hidden;
-    var target = open ? document.getElementById('czGraph') : ceHome;   // b7: floats over the graph on every screen
+    // b9: no see-through panel. It opens in place; on a phone turned sideways it sits under the graph
+    var side = window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+    var target = (open && side) ? document.getElementById('czGraph') : ceHome;
     if (cePop.parentNode !== target) target.appendChild(cePop);
-    cePop.classList.toggle('floating', target !== ceHome);
+    cePop.classList.remove('floating');
+    cePop.classList.toggle('under', target !== ceHome);
   }
   function setCeOpen(open) {
     ceHome.classList.toggle('open', open);

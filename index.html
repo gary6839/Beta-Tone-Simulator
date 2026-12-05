@@ -543,20 +543,21 @@
     #tone-sim #setup-fold, #tone-sim #circuit-fold, #tone-sim .audio-bar, #tone-sim .ph-circ-bar { grid-column: 1 / -1; }
     #tone-sim .container > .copyright { grid-column: 1 / -1; }
     /* b15: no header row any more: graph, knobs and comparison start at the top */
-    #tone-sim .pin-top { grid-row: 1 / span 2; } #tone-sim .controls.knobs { grid-row: 1; } #tone-sim #compare { grid-row: 2; }
+    #tone-sim .pin-top { grid-row: 2 / span 2; } #tone-sim .controls.knobs { grid-row: 2; } #tone-sim #compare { grid-row: 3; }
   }
   /* BETA b8 (Dec 5): phone main page. No title; the two readouts sit inside the graph; Tone and Volume right
      under it; Setup and the circuit open as full-screen see-through overlays, closed by tapping their title bar. */
   #tone-sim .ph-circ-bar { display: none; }
   @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) {
-    #tone-sim .header h1 { display: none; }
     #tone-sim .header { justify-content: flex-end; min-height: 0; margin: 0 0 4px; }
     #tone-sim .help-btn { padding: 3px 10px; font-size: 0.78rem; }
     #tone-sim .pin-top { position: relative; }
     #tone-sim .pin-top .tiles { position: absolute; z-index: 3; top: 12px; left: 40px; right: 24px; display: flex !important; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 0; pointer-events: none; }
     #tone-sim .pin-top .tiles .tile:has(#fc-readout) { text-align: right; }
     /* b15: no header band; How to use is an (i) in the graph's top row */
-    #tone-sim .header { display: none !important; }
+    /* b16: title back as one short row; How to use stays as the (i) in the graph */
+    #tone-sim .header { display: flex !important; justify-content: flex-start; min-height: 0; margin: 0 0 6px; padding: 0; }
+    #tone-sim .header h1 { font-size: 1.15rem; margin: 0; }
     #tone-sim .container { padding-top: 8px !important; }
     #tone-sim .ph-mid { display: inline-flex; align-items: center; pointer-events: auto; margin-top: 4px; }
     #tone-sim .ph-mid .help-btn { padding: 0; width: 26px; height: 26px; font-size: 0.9rem; line-height: 1; border-width: 1.5px; border-radius: 50%; }
@@ -990,7 +991,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b15 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b16 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>

@@ -493,6 +493,17 @@
   #tone-sim .ce-fold { display: block; width: 100%; margin: 6px 0 2px; padding: 8px 10px; font: inherit; font-size: 0.9rem; font-weight: bold; text-align: left; color: var(--accent, #9a3a22); background: transparent; border: 1px solid var(--accent, #9a3a22); border-radius: 6px; cursor: pointer; }
   #tone-sim .cz-edit:not(.open) .ce-pop { display: none !important; }
   body.t-cr #tone-sim .ce-pop.floating { background: rgba(38, 27, 20, 0.82); }
+  /* b7: on phones the panel covers the lower graph and is clearly see-through, so the curves stay readable behind it */
+  @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) {
+    #tone-sim #czGraph .ce-pop.floating { left: 6px; right: 6px; bottom: 6px; width: auto; max-height: calc(100% - 12px); padding: 4px 8px 6px; font-size: 0.85rem;
+      background: rgba(248, 238, 218, 0.58); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+    body.t-cr #tone-sim #czGraph .ce-pop.floating { background: rgba(38, 27, 20, 0.58); }
+    #tone-sim #czGraph .ce-pop.floating .ce-pop-h { margin: 0 0 2px; }
+    #tone-sim #czGraph .ce-pop.floating .ce-row { margin: 2px 0; }
+    #tone-sim #czGraph .ce-pop.floating .ce-caps button { padding: 3px 6px; white-space: nowrap; font-size: 0.78rem; }
+    #tone-sim #czGraph .ce-pop.floating .ce-hint { margin: 2px 0; font-size: 0.78rem; }
+    #tone-sim #czGraph .ce-pop.floating .ce-why { padding: 2px 10px; font-size: 0.8rem; }
+  }
   #tone-sim .ce-pop-h { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 6px; font-size: 0.9rem; }
   #tone-sim .ce-pop-x { font: inherit; border: none; background: transparent; color: inherit; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
   #tone-sim #czGraph { position: relative; }
@@ -915,7 +926,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b6 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b7 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2161,10 +2172,9 @@
   var phoneQ = window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-height: 500px)');
   function placeCePop() {
     var open = ceHome.classList.contains('open') && !ceHome.hidden;
-    var target = open && !phoneQ.matches ? document.getElementById('czGraph') : ceHome;
+    var target = open ? document.getElementById('czGraph') : ceHome;   // b7: floats over the graph on every screen
     if (cePop.parentNode !== target) target.appendChild(cePop);
     cePop.classList.toggle('floating', target !== ceHome);
-    if (open && target === ceHome) { try { cePop.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }   // phones: bring the parts into view
   }
   function setCeOpen(open) {
     ceHome.classList.toggle('open', open);

@@ -483,6 +483,19 @@
   body.themed #tone-sim[data-tab="pickup"] .part-pickup, body.themed #tone-sim[data-tab="pots"] .part-vol, body.themed #tone-sim[data-tab="pots"] .part-tone,
   body.themed #tone-sim[data-tab="wiring"] .part-tone, body.themed #tone-sim[data-tab="wiring"] .part-bleed, body.themed #tone-sim[data-tab="cable"] .part-cable { stroke: var(--accent); }
   body.themed .why-backdrop { background: rgba(30,20,10,0.45); }
+  /* BETA b4 (Dec 5): edit the values in the enlarged circuit */
+  #tone-sim .cv-edit-h { margin-top: 0; }
+  #tone-sim .cv-edit { display: grid; grid-template-columns: minmax(9em, auto) minmax(0, 1fr) minmax(7em, auto); gap: 10px 14px; align-items: center; margin: 6px 0 18px; }
+  #tone-sim .cv-edit > label, #tone-sim .cv-edit .cel { font-size: 0.92rem; line-height: 1.25; }
+  #tone-sim .cv-edit .cel { font-weight: bold; }
+  #tone-sim .cv-edit .kp { margin: 0; }
+  #tone-sim .cv-edit-tip { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; opacity: 0.85; }
+  #tone-sim .cv-edit .cel small { display: block; font-size: 0.75rem; opacity: 0.75; }
+  #tone-sim .cv-edit select, #tone-sim .cv-edit input[type="number"] { width: 100%; min-width: 0; padding: 6px 8px; font: inherit; font-size: 0.9rem; border-radius: 6px; border: 1px solid var(--line, #b9a07a); background: transparent; color: inherit; }
+  #tone-sim .cv-edit input[type="range"] { width: 100%; min-width: 0; }
+  #tone-sim .cv-edit .cev { font-size: 0.85rem; opacity: 0.85; text-align: right; white-space: nowrap; }
+  #tone-sim .cv-edit .cefix { font-size: 0.85rem; opacity: 0.7; }
+  @media (max-width: 520px) { #tone-sim .cv-edit { grid-template-columns: 1fr auto; } #tone-sim .cv-edit .cev { grid-column: 2; } #tone-sim .cv-edit > select, #tone-sim .cv-edit > input, #tone-sim .cv-edit .cefix { grid-column: 1 / -1; } }
   /* BETA b3 (Dec 5): on/off switches, the same as the Coil Split Lab's */
   #tone-sim .tgl-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
   #tone-sim .tgl-lbl { font-size: 0.92rem; line-height: 1.25; }
@@ -864,7 +877,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b3 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b4 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -908,7 +921,24 @@
               <div class="cv-how" id="cvHow"></div>
               <button type="button" class="cv-setup" id="cvSetup">Change it in Setup ›</button>
             </div>
-            <div class="cv-pan" data-cp="values" role="tabpanel" hidden><div class="cv-how" id="cvValues"></div></div>
+            <div class="cv-pan" data-cp="values" role="tabpanel" hidden>
+              <h3 class="cv-edit-h">Change the values here</h3>
+              <div class="cv-edit" id="cvEdit">
+                <label for="cvEType">Pickup type</label><select id="cvEType"></select><span class="cev"></span>
+                <label for="cvER">Pickup resistance</label><input type="range" id="cvER" min="4000" max="16000" step="100"><span class="cev" id="cvERv"></span>
+                <label for="cvEL">Pickup inductance</label><input type="number" id="cvEL" min="0.5" max="20" step="0.01" inputmode="decimal"><span class="cev" id="cvELv"></span>
+                <span class="cel">Pickup's own capacitance</span><span class="cefix">fixed in the model</span><span class="cev" id="cvECp"></span>
+                <label for="cvEPot">Volume and tone pots</label><select id="cvEPot"></select><span class="cev"></span>
+                <label for="cvECap">Tone cap</label><select id="cvECap"></select><span class="cev"></span>
+                <label for="cvEBleed">Treble bleed</label><select id="cvEBleed"></select><span class="cev" id="cvEBv"></span>
+                <label for="cvECab">Cable type</label><select id="cvECab"></select><span class="cev"></span>
+                <label for="cvELen">Cable length</label><input type="range" id="cvELen" min="3" max="30" step="1"><span class="cev" id="cvELenv"></span>
+                <span class="cel">Tone knob</span><div class="kp" role="group" aria-label="Tone presets"><button type="button" data-k="toneKnob" data-v="30">3</button><button type="button" data-k="toneKnob" data-v="50">5</button><button type="button" data-k="toneKnob" data-v="100">10</button></div><span class="cev" id="cvEToneV"></span>
+                <span class="cel">Volume knob</span><div class="kp" role="group" aria-label="Volume presets"><button type="button" data-k="volKnob" data-v="30">3</button><button type="button" data-k="volKnob" data-v="50">5</button><button type="button" data-k="volKnob" data-v="100">10</button></div><span class="cev" id="cvEVolV"></span>
+                <span class="cel">50s wiring<small>off: modern</small></span><span class="cefix"><button type="button" class="tgl" role="switch" id="cvEWire" aria-checked="false" aria-label="50s wiring (off: modern)"></button></span><span class="cev"></span>
+                <p class="cv-edit-tip">The two wirings sound the same with the volume on 10. Set the volume to 5 or 3, then flip <b>50s wiring</b>: the treble holds up better with it on.</p>
+              </div>
+              <div class="cv-how" id="cvValues"></div></div>
             <div class="cv-pan" data-cp="check" role="tabpanel" hidden><div class="cv-how" id="cvCheck"></div></div>
           </div>
         </div>
@@ -2037,7 +2067,7 @@
   // Circuit zoom
   var circEl = document.getElementById('circWrap'), circHome = document.createComment('circuit-zoom'), circOpen = false;
   function openCirc(part) {
-    setCvPart(part || setupFold.getAttribute('data-tab') || 'pickup'); renderCv();
+    setCvPart(part || setupFold.getAttribute('data-tab') || 'pickup'); renderCv(); syncCvEdit();
     if (circOpen) return; circOpen = true; circEl.parentNode.insertBefore(circHome, circEl);
     document.getElementById('circBody').appendChild(circEl);
     document.getElementById('circZoom').hidden = false; document.body.style.overflow = 'hidden';
@@ -2066,15 +2096,7 @@
     var Cp = CP * 1e12, Cc = C_ext * 1e12, Ct = Cp + Cc, Lh = L;
     var fRes = 1 / (2 * Math.PI * Math.sqrt(Lh * Ct * 1e-12));
     var pot = selectedPotValue, cap = TONE_CAPS[capIndex].uF, bl = currentBleed();
-    var v = '<h3>What the model is using now</h3><table class="cv-tab">' +
-      '<tr><td>Pickup resistance</td><td>' + f(R_p / 1000) + ' kΩ</td></tr>' +
-      '<tr><td>Pickup inductance</td><td>' + f(Lh) + ' H' + (Lmeas ? ' (from your measured ' + Lmeas + ' H)' : ' (estimated for a ' + PTYPES[pType].s + ')') + '</td></tr>' +
-      '<tr><td>Pickup\'s own capacitance</td><td>' + Math.round(Cp) + ' pF</td></tr>' +
-      '<tr><td>Volume and tone pots</td><td>' + pot + 'k</td></tr>' +
-      '<tr><td>Tone cap</td><td>' + String(cap).replace(/^0/, '') + ' µF</td></tr>' +
-      '<tr><td>Cable (' + cableLen.value + ' ft × ' + cablePfPerFt + ' pF/ft)</td><td>' + Math.round(Cc) + ' pF</td></tr>' +
-      '<tr><td>Treble bleed</td><td>' + (bl ? bl.type + ', ' + recipeValues(bl, bl.type) : 'none') + '</td></tr>' +
-      '<tr><td>Wiring</td><td>' + (wiring === 'fifties' ? "'50s" : 'modern') + '</td></tr></table>';
+    var v = '';   // BETA b4: the values themselves are the edit grid above (syncCvEdit)
     v += '<h3>Where the peak comes from</h3><p class="cv-key">' + f(Lh) + ' H with ' + Math.round(Ct) + ' pF (cable + pickup) → resonance near <b>' + (fRes / 1000).toFixed(1) + ' kHz</b></p>';
     v += '<p>The coil\'s inductance and all the capacitance across it ring together like a bell, and that bell is the peak on the graph: f = 1 / (2π√LC). More capacitance (a longer or higher-capacitance cable) or more inductance (a hotter pickup) moves it down; the pots and the amp load it, which softens it and pulls it a little lower. The graph\'s peak right now: <b>' + (lastPeak || '–') + '</b>.</p>';
     document.getElementById('cvValues').innerHTML = v;
@@ -2093,6 +2115,48 @@
     document.getElementById('cvCheck').innerHTML = c;
   }
   document.getElementById('cvTabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-ct]'); if (b) setCvTab(b.getAttribute('data-ct')); });
+  // BETA b4: change the values right in the enlarged circuit. Each control drives the matching Setup control,
+  // so Setup, the graph, the drawing and saved curves all stay in step.
+  (function () {
+    var $c = function (id) { return document.getElementById(id); };
+    var main = function (el) { return (el.childNodes[0] && el.childNodes[0].nodeValue || el.textContent).trim(); };
+    var fill = function (sel, btns, attr) { [].forEach.call(btns, function (b) { var o = document.createElement('option'); o.value = b.getAttribute(attr); o.textContent = main(b); sel.appendChild(o); }); };
+    [].forEach.call(document.getElementById('pType').options, function (o) { $c('cvEType').appendChild(new Option(o.textContent, o.value)); });
+    fill($c('cvEPot'), document.querySelectorAll('#tone-sim .pot-btn'), 'data-value');
+    fill($c('cvECap'), document.querySelectorAll('#tone-sim .cap-btn'), 'data-cap');
+    fill($c('cvEBleed'), document.querySelectorAll('#tone-sim .bleed-btn'), 'data-style');
+    fill($c('cvECab'), document.querySelectorAll('#tone-sim .cable-btn'), 'data-pf');
+    [].forEach.call($c('cvECap').options, function (o) { o.textContent += ' µF'; });
+    var after = function () { renderCv(); syncCvEdit(); };
+    var fire = function (el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); };
+    $c('cvEType').addEventListener('change', function () { var t = document.getElementById('pType'); t.value = this.value; fire(t, 'change'); after(); });
+    $c('cvER').addEventListener('input', function () { pSlider.value = this.value; fire(pSlider, 'input'); after(); });
+    $c('cvEL').addEventListener('input', function () { pInd.value = this.value; fire(pInd, 'input'); after(); });
+    $c('cvEPot').addEventListener('change', function () { document.querySelector('#tone-sim .pot-btn[data-value="' + this.value + '"]').click(); after(); });
+    $c('cvECap').addEventListener('change', function () { document.querySelector('#tone-sim .cap-btn[data-cap="' + this.value + '"]').click(); after(); });
+    $c('cvEBleed').addEventListener('change', function () { document.querySelector('#tone-sim .bleed-btn[data-style="' + this.value + '"]').click(); after(); });
+    $c('cvECab').addEventListener('change', function () { document.querySelector('#tone-sim .cable-btn[data-pf="' + this.value + '"]').click(); after(); });
+    $c('cvELen').addEventListener('input', function () { cableLen.value = this.value; fire(cableLen, 'input'); after(); });
+    $c('cvEWire').addEventListener('click', function () { document.getElementById('wireTgl').click(); after(); });
+    $c('cvEdit').addEventListener('click', function (e) { if (e.target.closest('.kp button[data-k]')) setTimeout(after, 0); });   // knob presets: the page's own handler moves the knob
+  })();
+  function syncCvEdit() {
+    var $c = function (id) { return document.getElementById(id); };
+    var act = function (sel, attr) { var b = document.querySelector('#tone-sim ' + sel + '.active'); return b ? b.getAttribute(attr) : ''; };
+    $c('cvEType').value = pType;
+    $c('cvER').value = R_p; $c('cvERv').textContent = (R_p / 1000).toFixed(1) + ' kΩ';
+    $c('cvEL').value = Lmeas || ''; $c('cvEL').placeholder = (R_p / 1000 * PTYPES[pType].k).toFixed(2);
+    $c('cvELv').textContent = Lmeas ? 'measured' : 'estimate ' + L.toFixed(1) + ' H';
+    $c('cvECp').textContent = Math.round(CP * 1e12) + ' pF';
+    $c('cvEPot').value = act('.pot-btn', 'data-value'); $c('cvECap').value = act('.cap-btn', 'data-cap');
+    $c('cvEBleed').value = act('.bleed-btn', 'data-style');
+    var bl = currentBleed(); $c('cvEBv').textContent = bl ? recipeValues(bl, bl.type) : '';
+    $c('cvECab').value = act('.cable-btn', 'data-pf');
+    $c('cvELen').value = cableLen.value; $c('cvELenv').textContent = cableLen.value + ' ft · ' + Math.round(C_ext * 1e12) + ' pF';
+    $c('cvEWire').setAttribute('aria-checked', wiring === 'fifties' ? 'true' : 'false');
+    $c('cvEToneV').textContent = (document.getElementById('toneKnob').value / 10).toFixed(1);
+    $c('cvEVolV').textContent = (document.getElementById('volKnob').value / 10).toFixed(1);
+  }
   document.getElementById('cvChips').addEventListener('click', function (e) { var b = e.target.closest('button[data-part]'); if (b) setCvPart(b.getAttribute('data-part')); });
   document.getElementById('cvSetup').addEventListener('click', function () {
     var k = cvPart; closeCirc(); showTab(k); setupFold.open = true;

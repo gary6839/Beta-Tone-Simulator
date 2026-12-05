@@ -507,6 +507,7 @@
   #tone-sim .ce-pop-h { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 6px; font-size: 0.9rem; }
   #tone-sim .ce-pop-x { font: inherit; border: none; background: transparent; color: inherit; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
   #tone-sim #czGraph { position: relative; }
+  #tone-sim .help-x { display: none; }
   /* b14: the parts menu is a strip along the bottom of the graph (85% solid); the curve above stays in view */
   #tone-sim #czGraph > .ce-pop.cover { position: absolute; left: 0; right: 0; bottom: 0; top: auto; max-height: 62%; z-index: 6; margin: 0; overflow: auto;
     padding: 6px 40px 6px 12px; box-sizing: border-box; font-size: 0.85rem;
@@ -562,6 +563,7 @@
     #tone-sim .ph-mid { display: inline-flex; align-items: center; pointer-events: auto; margin-top: 4px; }
     #tone-sim .ph-mid .help-btn { padding: 0; width: 26px; height: 26px; font-size: 0.9rem; line-height: 1; border-width: 1.5px; border-radius: 50%; }
     #tone-sim .cz .ph-mid { display: none; }
+    #tone-sim .help-x { display: block !important; margin: 0 0 6px auto; font: inherit; font-size: 0.85rem; font-weight: 600; padding: 4px 12px; border: 1.5px solid var(--accent, #9b3a24); border-radius: 16px; background: transparent; color: var(--accent, #9b3a24); cursor: pointer; }
     #tone-sim .pin-top .tiles .tile { border: none !important; padding: 0 !important; margin: 0; background: none; flex: 0 1 auto; }
     #tone-sim .pin-top .tiles .k { font-size: 0.68rem; line-height: 1.1; }
     #tone-sim .pin-top .tiles .v { font-size: 0.86rem; font-weight: bold; line-height: 1.15; }
@@ -650,7 +652,7 @@
       <h1>Guitar Tone Filter Simulator<span class="beta-tag">Beta</span></h1>
       <button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-panel">ⓘ How to use</button>
     </div>
-    <div class="help-panel" id="help-panel" hidden>
+    <div class="help-panel" id="help-panel" hidden><button type="button" class="help-x" id="helpX">✕ Close</button>
       <p class="help-sub"><b>See and hear how your guitar's parts shape its tone.</b></p>
       <ol>
         <li><b>Set up your guitar.</b> Open <b>Setup</b> and pick the pickup, pots and cap, wiring and cable. Tap <b>Done</b> (or close it) to see the curve.</li>
@@ -991,7 +993,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b16 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b17 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2491,7 +2493,7 @@
   var simPhQ = window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-height: 500px)');
   var simHelpHome = document.createComment('help'), simMid = document.createElement('span'); simMid.className = 'ph-mid';
   helpBtn.parentNode.insertBefore(simHelpHome, helpBtn);
-  function simHelpText() { if (helpBtn.parentNode === simMid) helpBtn.textContent = helpPanel.hidden ? 'ⓘ' : '✕'; else helpBtn.textContent = helpPanel.hidden ? 'ⓘ How to use' : '✕ Close'; }
+  function simHelpText() { if (helpBtn.parentNode === simMid) helpBtn.textContent = 'ⓘ'; else helpBtn.textContent = helpPanel.hidden ? 'ⓘ How to use' : '✕ Close'; }
   function simPlaceTop() {
     var tl = toneSim.querySelector('.tiles');
     if (simPhQ.matches) { tl.insertBefore(simMid, tl.children[1] || null); simMid.appendChild(helpBtn); }
@@ -2500,6 +2502,7 @@
   }
   if (simPhQ.addEventListener) simPhQ.addEventListener('change', function () { simPlaceTop(); if (typeof setGraphHeight === 'function') { setGraphHeight(); redrawGraph(); } });
   simPlaceTop();
+  document.getElementById('helpX').addEventListener('click', function () { helpBtn.click(); try { document.getElementById('pin-top').scrollIntoView({ block: 'start' }); } catch (e) {} });
 
   // Notebook look follows the device: Da Vinci in light mode, Cremona in dark mode.
   // The look is set as the page starts (no flash of other colors) and kept in step here if the device switches.

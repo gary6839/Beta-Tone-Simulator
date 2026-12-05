@@ -507,7 +507,9 @@
   #tone-sim .ce-pop-h { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 6px; font-size: 0.9rem; }
   #tone-sim .ce-pop-x { font: inherit; border: none; background: transparent; color: inherit; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
   #tone-sim #czGraph { position: relative; }
-  #tone-sim #czGraph > .ce-pop.under { position: static; margin-top: 8px; }
+  #tone-sim #czGraph > .ce-pop.cover { position: absolute; inset: 0; z-index: 6; margin: 0; overflow: auto; padding: 10px 14px; box-sizing: border-box;
+    background: #f6ecd8; border: 1px solid var(--accent, #9b3a24); border-radius: 8px; box-shadow: none; }
+  body.t-cr #tone-sim #czGraph > .ce-pop.cover { background: #2a1f18; }
   #tone-sim .ce-pop.floating { position: absolute; z-index: 5; left: 12px; bottom: 12px; width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 8px 12px 10px; border: 1px solid var(--accent, #9a3a22); border-radius: 8px;
     background: rgba(248, 238, 218, 0.82); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
   /* Phone turned sideways: the graph on the left, the knobs and Add beside it, the rest below */
@@ -563,6 +565,10 @@
     /* b10: enlarged graph on phones: no "Compare" title, readouts inside the graph */
     #tone-sim #cz .cz-head { justify-content: space-between; gap: 10px; }
     #tone-sim #cz .cz-head .hide-live { margin: 0; font-size: 0.85rem; }
+    /* b12: just the button; the highlighted table row shows which curve is being changed */
+    #tone-sim #czEdit { border: none; padding: 0; margin: 8px 0 0; background: none; }
+    #tone-sim #czEdit .cz-edit-t { display: none; }
+    #tone-sim #czEdit .ce-fold { width: 100%; margin: 0; }
     #tone-sim #cz .cz-head h3 { display: none; }
     #tone-sim #czGraph .graph-wrapper { position: relative; padding-top: 38px; }
     #tone-sim #czGraph .graph-title { display: none !important; }
@@ -968,7 +974,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b11 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b12 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2232,12 +2238,11 @@
   var phoneQ = window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-height: 500px)');
   function placeCePop() {
     var open = ceHome.classList.contains('open') && !ceHome.hidden;
-    // b9: no see-through panel. It opens in place; on a phone turned sideways it sits under the graph
-    var side = window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
-    var target = (open && side) ? document.getElementById('czGraph') : ceHome;
+    // b12: on phones the parts menu fills the graph area (solid), so nothing scrolls; elsewhere it opens in place
+    var target = (open && phoneQ.matches) ? document.getElementById('czGraph') : ceHome;
     if (cePop.parentNode !== target) target.appendChild(cePop);
-    cePop.classList.remove('floating');
-    cePop.classList.toggle('under', target !== ceHome);
+    cePop.classList.remove('floating', 'under');
+    cePop.classList.toggle('cover', target !== ceHome);
   }
   function setCeOpen(open) {
     ceHome.classList.toggle('open', open);

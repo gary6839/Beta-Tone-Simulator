@@ -1001,7 +1001,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.06-b20 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.06-b22 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -1457,16 +1457,32 @@
       chord: { notes: [82.41, 123.47, 164.81, 207.65, 246.94, 329.63], period: 4.0, spread: 0.018, sustain: 18, level: 0.35 } // open E
     };
 
-    // Karplus-Strong plucked string: models the raw string vibration (before the pickup)
-    function pluck(data, start, freq, sr, amp, sustain) {
-      var n = Math.max(2, Math.round(sr / freq)), buf = new Float32Array(n), prev = 0, i;
-      for (i = 0; i < n; i++) { var r = Math.random() * 2 - 1; prev = 0.6 * r + 0.4 * prev; buf[i] = prev; }
-      var decay = Math.pow(10, -3 / (sustain * freq)), idx = 0;   // per-cycle loss for the chosen sustain
+    // b22: a warmer plucked string (version B of the Dec 6 listening test).
+    // - the pick pulls the string into a triangle and lets go over ~3 ms (no noise burst)
+    // - highs die away faster than the fundamental (a lowpass in the string loop); wound strings are darker
+    // - exact tuning (fractional delay); the pickup senses string velocity, at a fixed spot near the bridge
+    // All of it is the same for every curve, so differences between curves are still only the circuit.
+    var PICK_POS = 0.16, PU_POS = 0.11;
+    function pluck(data, start, f, sr, amp, sustain) {
+      var wound = f < 180, a = wound ? 0.2 : 0.1, i, k;
+      var N0 = sr / f - a / (1 - a), L = Math.ceil(sr / f) + 8, line = new Float32Array(L);
+      var T60 = sustain * (wound ? 0.35 : 0.225), g = Math.pow(10, -3 / (T60 * f));
+      var n0 = Math.round(N0), pk = Math.max(1, Math.round((PICK_POS + (Math.random() - 0.5) * 0.02) * n0)), tri = new Float32Array(n0);
+      for (i = 0; i < n0; i++) tri[i] = i < pk ? i / pk : (n0 - i) / (n0 - pk);
+      var w = Math.max(1, Math.round(n0 * 0.02)), mean = 0, sm = new Float32Array(n0);
+      for (i = 0; i < n0; i++) { var s = 0; for (k = -w; k <= w; k++) s += tri[(i + k + n0) % n0]; sm[i] = s / (2 * w + 1); mean += sm[i]; }
+      mean /= n0;
+      for (i = 0; i < n0; i++) line[i] = (sm[i] - mean) * (1 + (Math.random() - 0.5) * 0.15) + (Math.random() - 0.5) * 0.01;
+      var pu = Math.max(1, Math.round(PU_POS * n0)), H = n0 + 4, hist = new Float32Array(H), h = 0;
+      var wpos = n0 % L, lp = 0, prevOut = 0, relN = 0.003 * sr;
       for (i = start; i < data.length; i++) {
-        var nx = (idx + 1) % n, v = buf[idx];
-        data[i] += v * amp;
-        buf[idx] = decay * (0.85 * v + 0.15 * buf[nx]);   // light damping keeps the harmonics ringing
-        idx = nx;
+        var t = i - start, rp = wpos - N0; while (rp < 0) rp += L;
+        var i0 = Math.floor(rp), fr = rp - i0, v = line[i0 % L] * (1 - fr) + line[(i0 + 1) % L] * fr;
+        lp = (1 - a) * v + a * lp; line[wpos] = g * lp; wpos = (wpos + 1) % L;
+        hist[h] = v; var o = v - hist[(h - pu + H) % H]; h = (h + 1) % H;
+        if (t === 0) prevOut = o;
+        var rel = t < relN ? 0.5 - 0.5 * Math.cos(Math.PI * t / relN) : 1;
+        data[i] += (o - prevOut) * amp * 8 * rel; prevOut = o;
       }
     }
 
@@ -1487,7 +1503,7 @@
       var holdFrom = Math.round(0.25 * sr / hop), target = env[Math.min(holdFrom, env.length - 1)] || 1e-9;
       var gains = env.map(function (v, k) {
         if (k < holdFrom) return 1;
-        return Math.min(6, target / Math.max(v, 1e-9));              // cap the boost so tails don't get noisy
+        return Math.min(1.6, Math.pow(target / Math.max(v, 1e-9), 0.35));   // b22: a gentle hold; notes decay naturally
       });
       for (i = 0; i < len; i++) {
         var pos = i / hop, k0 = Math.min(gains.length - 1, Math.floor(pos)), k1 = Math.min(gains.length - 1, k0 + 1);
@@ -1495,9 +1511,11 @@
         d[i] *= gains[k0] * (1 - t) + gains[k1] * t;
       }
 
-      var peak = 0;
-      for (i = 0; i < len; i++) peak = Math.max(peak, Math.abs(d[i]));
-      for (i = 0; i < len; i++) d[i] *= s.level / peak;
+      // b22: set the level on the ringing part (0.3-1.2 s), as loud as before; round off the pick attack so it can't clip
+      var e2 = 0, r0 = Math.round(0.3 * sr), r1 = Math.min(len, Math.round(1.2 * sr));
+      for (i = r0; i < r1; i++) e2 += d[i] * d[i];
+      var lg = s.level * 0.15 / Math.max(1e-9, Math.sqrt(e2 / Math.max(1, r1 - r0)));
+      for (i = 0; i < len; i++) { var x = d[i] * lg, ax = Math.abs(x); d[i] = ax < 0.7 ? x : (x < 0 ? -1 : 1) * (0.7 + 0.3 * Math.tanh((ax - 0.7) / 0.3)); }
       var fade = Math.round(sr * xf);                                  // fade out as the next strum comes in
       for (i = 0; i < fade; i++) d[len - 1 - i] *= i / fade;
       return b;
@@ -1578,10 +1596,15 @@
         curve[i] = Math.tanh(K * (x + 0.08 * x * x)) / Math.tanh(K);   // soft clip, slight asymmetry
       }
       drive.curve = curve; drive.oversample = '4x';
-      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 80; hp.Q.value = 0.7;
-      var cab = ctx.createBiquadFilter(); cab.type = 'lowpass'; cab.frequency.value = 7000; cab.Q.value = 0.6;
-      var master = ctx.createGain(); master.gain.value = 0.6;
-      drive.connect(hp); hp.connect(cab); cab.connect(master);
+      // b21: a guitar speaker cabinet instead of two plain filters: low roll-off with a bump near 110 Hz,
+      // a small mid dip, a presence peak around 2.6 kHz, a cone-breakup notch, and a steep drop above ~5.5 kHz
+      var cabSpec = [["highpass", 75, 0.8, 0], ["peaking", 110, 1.4, 4], ["peaking", 700, 1.0, -2], ["peaking", 2600, 1.2, 5],
+                     ["peaking", 3400, 5, -5], ["peaking", 4200, 2, 2.5], ["lowpass", 5500, 0.54, 0], ["lowpass", 5500, 1.31, 0]];
+      var cabIn = null, cabOut = null;
+      cabSpec.forEach(function (c) { var f = ctx.createBiquadFilter(); f.type = c[0]; f.frequency.value = c[1]; f.Q.value = c[2]; if (c[0] === "peaking") f.gain.value = c[3];
+        if (cabOut) cabOut.connect(f); else cabIn = f; cabOut = f; });
+      var master = ctx.createGain(); master.gain.value = 0.5;
+      drive.connect(cabIn); cabOut.connect(master);
       return { input: drive, master: master };
     }
 

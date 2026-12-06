@@ -636,7 +636,15 @@
   /* BETA (Dec 4): fewer readouts, sound as buttons like the Coil Split Lab */
   #tone-sim .tiles .beta-hide { display: none; }
   #tone-sim .tiles { grid-template-columns: repeat(2, 1fr); }
+  /* b20: round play/pause, then the three sound buttons on the same line */
+  #tone-sim .play-round { width: 46px; height: 46px; min-width: 46px; padding: 0 !important; border-radius: 50% !important; display: inline-flex !important; align-items: center; justify-content: center;
+    background: var(--accent, #9b3a24) !important; color: #fff !important; border: none !important; flex: 0 0 auto; font-size: 0 !important; line-height: 0; cursor: pointer; }
+  #tone-sim .play-round.on { background: var(--ink, #3a2a1c) !important; }
+  #tone-sim .audio-bar { flex-wrap: wrap; }
+  #tone-sim .audio-bar > .play-round + .snd-seg { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
+  #tone-sim .audio-bar .audio-about { flex-basis: 100%; }
   #tone-sim .snd-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  #tone-sim .snd-seg button { flex: 1 1 0; min-width: 0; max-width: 150px; white-space: nowrap; }
   #tone-sim .snd-seg button { font: inherit; font-size: 0.9rem; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line, #b9a07a); background: transparent; color: inherit; cursor: pointer; }
   #tone-sim .snd-seg button[aria-pressed="true"] { background: var(--accent, #9a3a22); border-color: var(--accent, #9a3a22); color: #fff; }
   #tone-sim .audio-about { flex-basis: 100%; }
@@ -981,7 +989,7 @@
       </div>
 
     <div class="audio-bar">
-      <button type="button" class="play-btn" id="play-btn" aria-pressed="false">▶ Play sound</button>
+      <button type="button" class="play-btn play-round" id="play-btn" aria-pressed="false" aria-label="Play sound"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button>
       <div class="snd-seg" id="sndSeg" role="group" aria-label="Sound"><button type="button" data-s="note">Single note</button><button type="button" data-s="power" aria-pressed="true">Power chord</button><button type="button" data-s="chord">Open chord</button></div>
       <select id="sound-select" aria-label="Sound" hidden>
         <option value="power">Power chord</option>
@@ -993,7 +1001,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.05-b17 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.06-b20 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -1001,7 +1009,7 @@
       <div class="cz-body">
         <div class="cz-graph" id="czGraph"></div>
         <div class="cz-side"><div id="czTable"></div>
-          <div class="cz-play"><button type="button" class="play-btn" id="czPlay" aria-pressed="false">▶ Play sound</button><select id="czSound" aria-label="Sound"><option value="power">Power chord</option><option value="chord">Open E chord</option><option value="note">Single note</option></select></div>
+          <div class="cz-play"><button type="button" class="play-btn play-round" id="czPlay" aria-pressed="false" aria-label="Play sound"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button><select id="czSound" aria-label="Sound"><option value="power">Power chord</option><option value="chord">Open E chord</option><option value="note">Single note</option></select></div>
           <p class="cz-what" id="czWhat">Plays Live</p>
           <p class="cz-tip"><b>One guitar, several knob settings:</b> untick <b>Knobs move all curves</b> at the top of the graph, then on the main page save the same setup at Volume 10, 5 and 3. Each curve keeps its own knobs, so you see how the treble holds up as you roll back.</p>
           <div class="cz-edit" id="czEdit" hidden>
@@ -2096,7 +2104,8 @@
   var soundSelect = document.getElementById('sound-select');
   function showPlayState(on) {
     [playBtn, document.getElementById('czPlay')].forEach(function (b) {
-      b.textContent = on ? '■ Stop sound' : '▶ Play sound';
+      b.innerHTML = on ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';   // b20: round play / pause
+      b.setAttribute('aria-label', on ? 'Pause sound' : 'Play sound');
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });

@@ -661,7 +661,6 @@
 </style>
 </head>
 <body class="themed t-dv">
-<script>if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) document.body.className = "themed t-cr";</script>
 <div id="tone-sim">
   <div class="container">
     <a class="guide-back" id="guideBack" hidden></a>
@@ -1011,7 +1010,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.07-b32 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.07-b33 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2648,7 +2647,7 @@
   // Notebook look follows the device: Da Vinci in light mode, Cremona in dark mode.
   // The look is set as the page starts (no flash of other colors) and kept in step here if the device switches.
   var darkMode = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var applyLook = function () { document.body.className = 'themed ' + (darkMode && darkMode.matches ? 't-cr' : 't-dv'); };
+  var applyLook = function () { document.body.className = 'themed t-dv'; };   // look locked to Da Vinci to match the app
   applyLook();
   if (darkMode) { if (darkMode.addEventListener) darkMode.addEventListener('change', applyLook); else if (darkMode.addListener) darkMode.addListener(applyLook); }
 
@@ -2657,29 +2656,24 @@
 </script>
 <script>
 (function () {
-  // Opened from The Luthier's Guide: ?guitar=<id> loads that guitar and shows a link back.
-  var GUIDE_NAMES = { hh: 'Single-cut, two humbuckers', sss: 'S-style, three single coils', hss: 'S-style, humbucker and two single coils', tt: 'T-style, two single coils' };
-  var gid = (location.search.match(/[?&]guitar=([a-z]+)/) || [])[1];
-  if (!gid || !GUIDE_NAMES[gid]) return;
+  // Opened from The Luthier's Guide: the link carries one pickup's recipe and where to go back to.
+  var Q = {}; location.search.replace(/[?&]([a-z]+)=([^&]*)/g, function (m, k, v) { try { Q[k] = decodeURIComponent(v); } catch (e) {} });
+  if (!Q.from || !/^[a-z]+\/[a-z0-9]+$/.test(Q.from)) return;
   var back = document.getElementById('guideBack');
-  back.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#guitar/' + gid;
-  back.textContent = '‹ ' + GUIDE_NAMES[gid];
+  back.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#' + Q.from;
+  back.textContent = '‹ ' + (Q.name || "The Luthier's Guide");
   back.hidden = false;
-
-  // Recipes: pickup in the bridge position, pots, tone cap, low-cap 15 ft cable.
-  var G = {
-    hh:  { type: 'hb',  dcr: 8000, pot: '500', cap: '1' },
-    sss: { type: 'sc',  dcr: 6000, pot: '250', cap: '2' },
-    hss: { type: 'hb',  dcr: 8000, pot: '500', cap: '1' },
-    tt:  { type: 'scp', dcr: 7000, pot: '250', cap: '2' }
-  }[gid];
+  var num = function (k, lo, hi) { var v = +Q[k]; return isFinite(v) && v >= lo && v <= hi ? v : null; };
   var fire = function (el, t) { el.dispatchEvent(new Event(t, { bubbles: true })); };
-  var t = document.getElementById('pType'); t.value = G.type; fire(t, 'change');
-  var p = document.getElementById('pickup'); p.value = G.dcr; fire(p, 'input');
-  document.querySelector('#tone-sim .pot-btn[data-value="' + G.pot + '"]').click();
-  document.querySelector('#tone-sim .cap-btn[data-cap="' + G.cap + '"]').click();
-  document.querySelector('#tone-sim .cable-btn[data-pf="20"]').click();
-  var c = document.getElementById('cable-len'); c.value = 15; fire(c, 'input');
+  var dcr = num('dcr', 4000, 16000), pot = num('pot', 250, 500), capI = num('cap', 0, 2), pf = num('pf', 20, 50), len = num('len', 3, 30);
+
+  var t = document.getElementById('pType');
+  if ([].some.call(t.options, function (o) { return o.value === Q.type; })) { t.value = Q.type; fire(t, 'change'); }
+  if (dcr) { var p = document.getElementById('pickup'); p.value = dcr; fire(p, 'input'); }
+  if (pot === 250 || pot === 500) document.querySelector('#tone-sim .pot-btn[data-value="' + pot + '"]').click();
+  if (capI !== null) document.querySelector('#tone-sim .cap-btn[data-cap="' + capI + '"]').click();
+  if (pf === 20 || pf === 30 || pf === 50) document.querySelector('#tone-sim .cable-btn[data-pf="' + pf + '"]').click();
+  if (len) { var c = document.getElementById('cable-len'); c.value = len; fire(c, 'input'); }
 })();
 </script>
 </body>

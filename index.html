@@ -1010,7 +1010,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.07-b33 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.07-b34 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2658,7 +2658,7 @@
 (function () {
   // Opened from The Luthier's Guide: the link carries one pickup's recipe and where to go back to.
   var Q = {}; location.search.replace(/[?&]([a-z]+)=([^&]*)/g, function (m, k, v) { try { Q[k] = decodeURIComponent(v); } catch (e) {} });
-  if (!Q.from || !/^[a-z]+\/[a-z0-9]+$/.test(Q.from)) return;
+  if (!Q.from || !/^[a-z]+\/[a-z0-9-]+$/.test(Q.from)) return;
   var back = document.getElementById('guideBack');
   back.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#' + Q.from;
   back.textContent = '‹ ' + (Q.name || "The Luthier's Guide");

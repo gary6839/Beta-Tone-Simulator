@@ -657,13 +657,14 @@
   #tone-sim .audio-about { flex-basis: 100%; }
   #tone-sim .audio-about > summary { cursor: pointer; font-size: 0.85rem; opacity: 0.8; }
   #tone-sim .beta-tag { font-size: 0.55em; vertical-align: middle; border: 1px solid currentColor; border-radius: 4px; padding: 1px 6px; margin-left: 8px; font-style: normal; opacity: 0.75; }
-.guide-back{display:block;grid-column:1/-1;order:-1;font-size:15px;margin:0 0 6px;color:inherit;opacity:.8;text-decoration:none}.guide-back:hover{opacity:1;text-decoration:underline}.guide-back[hidden]{display:none}
+.guide-back{display:block;grid-column:1/-1;order:-1;font-size:15px;margin:0 0 6px;color:inherit;opacity:.8;text-decoration:none}.guide-back:hover{opacity:1;text-decoration:underline}.guide-back[hidden]{display:none}.guide-save{grid-column:1/-1;order:-1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 10px}.guide-save[hidden]{display:none}.guide-save button{font:inherit;font-size:15px;color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:6px;padding:8px 14px;cursor:pointer;min-height:40px}.guide-save small{font-size:13px;opacity:.8}
 </style>
 </head>
 <body class="themed t-dv">
 <div id="tone-sim">
   <div class="container">
     <a class="guide-back" id="guideBack" hidden></a>
+    <div class="guide-save" id="guideSave" hidden><button type="button" id="guideSaveBtn"></button><small id="guideSaveNote" hidden>Pots, tone cap and cable are shared: saving changes every position.</small></div>
     <div class="header">
       <h1>Guitar Tone Filter Simulator<span class="beta-tag">Beta</span></h1>
       <button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-panel">ⓘ How to use</button>
@@ -1010,7 +1011,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.08-b45 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.08-b49 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2674,6 +2675,26 @@
   if (capI !== null) document.querySelector('#tone-sim .cap-btn[data-cap="' + capI + '"]').click();
   if (pf === 20 || pf === 30 || pf === 50) document.querySelector('#tone-sim .cable-btn[data-pf="' + pf + '"]').click();
   if (len) { var c = document.getElementById('cable-len'); c.value = len; fire(c, 'input'); }
+})();
+</script>
+<script>
+(function () {
+  // Save back to the guide: "Save to bridge pickup" on your own guitar, "Save as my guitar (bridge pickup)" on a template.
+  var Q = {}; location.search.replace(/[?&]([a-z]+)=([^&]*)/g, function (m, k, v) { try { Q[k] = decodeURIComponent(v); } catch (e) {} });
+  var m = (Q.from || '').match(/^guitar\/([a-z0-9]+)$/); if (!m || !Q.pos) return;
+  var gid = m[1], tmpl = ['hh', 'sss', 'hss', 'tt'].indexOf(gid) >= 0, box = document.getElementById('guideSave'), btn = document.getElementById('guideSaveBtn'), note = document.getElementById('guideSaveNote');
+  btn.textContent = tmpl ? 'Save as my guitar (' + Q.pos + ' pickup)' : 'Save to ' + Q.pos + ' pickup';
+  box.hidden = false;
+  var act = function (sel, attr) { var b = document.querySelector('#tone-sim ' + sel + '.active'); return b ? b.getAttribute(attr) : null; };
+  var state = function () { return { pot: act('.pot-btn', 'data-value'), capI: act('.cap-btn', 'data-cap'), pf: act('.cable-btn', 'data-pf'), len: document.getElementById('cable-len').value }; };
+  var start = state();
+  var check = function () { var s = state(); note.hidden = s.pot === start.pot && s.capI === start.capI && s.pf === start.pf && s.len === start.len; };
+  document.addEventListener('click', function () { setTimeout(check, 0); }); document.addEventListener('input', check);
+  btn.addEventListener('click', function () {
+    var s = state(), d = { gid: gid, pos: Q.pos, type: document.getElementById('pType').value, dcr: +document.getElementById('pickup').value,
+      pot: +s.pot, cap: ['.015', '.022', '.047'][+s.capI], pf: +s.pf, len: +s.len };
+    location.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#apply/' + encodeURIComponent(JSON.stringify(d));
+  });
 })();
 </script>
 </body>

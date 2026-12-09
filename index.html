@@ -1011,7 +1011,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.08-b49 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.09-b56 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2652,6 +2652,22 @@
   applyLook();
   if (darkMode) { if (darkMode.addEventListener) darkMode.addEventListener('change', applyLook); else if (darkMode.addListener) darkMode.addListener(applyLook); }
 
+  // For The Luthier's Guide: read the chosen bleed (Save) and set a saved one (opening from a guitar)
+  window.__simBleed = {
+    get: function () { var b = currentBleed(); return b ? { t: b.type, C: b.C, R: b.R || 0, Rs: b.Rs || 0 } : null; },
+    set: function (b) {
+      if (!b || !RECIPES[b.t]) return;
+      var list = RECIPES[b.t], near = function (a, c) { return Math.abs((a || 0) - (c || 0)) <= 0.01 * Math.max(Math.abs(a || 0), Math.abs(c || 0), 1e-15); }, i, hit = -1;
+      for (i = 0; i < list.length; i++) if (!list[i].custom && near(list[i].C, b.C) && (b.t === 'cap' || near(list[i].R, b.R)) && near(list[i].Rs, b.Rs)) hit = i;
+      bleedStyle = b.t; styleTouched[b.t] = true;
+      if (hit >= 0) recipeIndex[b.t] = hit;
+      else {
+        for (i = 0; i < list.length; i++) if (list[i].custom) recipeIndex[b.t] = i;
+        tbCap.value = Math.round(b.C * 1e12); if (b.R) tbRes.value = Math.round(b.R / 1000);
+      }
+      fillRecipes(); updateSimulation();
+    }
+  };
   updateSimulation();
 })();
 </script>
@@ -2675,6 +2691,9 @@
   if (capI !== null) document.querySelector('#tone-sim .cap-btn[data-cap="' + capI + '"]').click();
   if (pf === 20 || pf === 30 || pf === 50) document.querySelector('#tone-sim .cable-btn[data-pf="' + pf + '"]').click();
   if (len) { var c = document.getElementById('cable-len'); c.value = len; fire(c, 'input'); }
+  // A saved treble bleed: bl=type,C,R,Rs (farads, ohms)
+  var bl = (Q.bl || '').split(',');
+  if (/^(cap|parallel|series)$/.test(bl[0]) && window.__simBleed) window.__simBleed.set({ t: bl[0], C: +bl[1], R: +bl[2] || 0, Rs: +bl[3] || 0 });
 })();
 </script>
 <script>
@@ -2686,13 +2705,13 @@
   btn.textContent = tmpl ? 'Save as my guitar (' + Q.pos + ' pickup)' : 'Save to ' + Q.pos + ' pickup';
   box.hidden = false;
   var act = function (sel, attr) { var b = document.querySelector('#tone-sim ' + sel + '.active'); return b ? b.getAttribute(attr) : null; };
-  var state = function () { return { pot: act('.pot-btn', 'data-value'), capI: act('.cap-btn', 'data-cap'), pf: act('.cable-btn', 'data-pf'), len: document.getElementById('cable-len').value }; };
+  var state = function () { return { pot: act('.pot-btn', 'data-value'), capI: act('.cap-btn', 'data-cap'), pf: act('.cable-btn', 'data-pf'), len: document.getElementById('cable-len').value, bleed: JSON.stringify(window.__simBleed ? window.__simBleed.get() : null) }; };
   var start = state();
   var check = function () { var s = state(); note.hidden = s.pot === start.pot && s.capI === start.capI && s.pf === start.pf && s.len === start.len; };
   document.addEventListener('click', function () { setTimeout(check, 0); }); document.addEventListener('input', check);
   btn.addEventListener('click', function () {
     var s = state(), d = { gid: gid, pos: Q.pos, type: document.getElementById('pType').value, dcr: +document.getElementById('pickup').value,
-      pot: +s.pot, cap: ['.015', '.022', '.047'][+s.capI], pf: +s.pf, len: +s.len };
+      pot: +s.pot, cap: ['.015', '.022', '.047'][+s.capI], pf: +s.pf, len: +s.len, bleed: JSON.parse(s.bleed) };
     location.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#apply/' + encodeURIComponent(JSON.stringify(d));
   });
 })();

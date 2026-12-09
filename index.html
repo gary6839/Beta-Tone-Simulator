@@ -1017,7 +1017,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.09-b63 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.09-b69 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2697,6 +2697,8 @@
   if (capI !== null) document.querySelector('#tone-sim .cap-btn[data-cap="' + capI + '"]').click();
   if (pf === 20 || pf === 30 || pf === 50) document.querySelector('#tone-sim .cable-btn[data-pf="' + pf + '"]').click();
   if (len) { var c = document.getElementById('cable-len'); c.value = len; fire(c, 'input'); }
+  // The guitar's wiring style: wr=modern or fifties
+  if (Q.wr === 'modern' || Q.wr === 'fifties') { var wb = document.querySelector('#tone-sim .wire-btn[data-wiring="' + Q.wr + '"]'); if (wb && !wb.classList.contains('active')) wb.click(); }
   // A saved treble bleed: bl=type,C,R,Rs (farads, ohms)
   var bl = (Q.bl || '').split(',');
   if (/^(cap|parallel|series)$/.test(bl[0]) && window.__simBleed) window.__simBleed.set({ t: bl[0], C: +bl[1], R: +bl[2] || 0, Rs: +bl[3] || 0 });
@@ -2717,9 +2719,33 @@
   document.addEventListener('click', function () { setTimeout(check, 0); }); document.addEventListener('input', check);
   btn.addEventListener('click', function () {
     var s = state(), d = { gid: gid, pos: Q.pos, type: document.getElementById('pType').value, dcr: +document.getElementById('pickup').value,
-      pot: +s.pot, cap: ['.015', '.022', '.047'][+s.capI], pf: s.pf === start.pf ? null : +s.pf, len: +s.len, bleed: JSON.parse(s.bleed) };
+      pot: +s.pot, cap: ['.015', '.022', '.047'][+s.capI], pf: s.pf === start.pf ? null : +s.pf, len: +s.len, bleed: JSON.parse(s.bleed), wiring: act('.wire-btn', 'data-wiring') };
     location.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#apply/' + encodeURIComponent(JSON.stringify(d));
   });
+})();
+</script>
+<script>
+(function () {
+  // "Before you listen": the same note as The Luthier's Guide shows, for anyone who opens this tool directly.
+  // Skipped if they chose "Don't show this again" (on this site) or just saw it in the guide.
+  try { if (localStorage.getItem('lg-speaker-ok') === '1' || sessionStorage.getItem('lg-speaker-seen') === '1') return; } catch (e) {}
+  var box = document.createElement('div');
+  box.setAttribute('style', 'position:fixed;inset:0;z-index:9999;background:rgba(40,26,16,.45);display:flex;align-items:center;justify-content:center;padding:20px');
+  box.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="lgmT" style="max-width:460px;width:100%;background:#efe3c8;color:#3a2816;border:1px solid #8a6d47;border-radius:8px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:\'EB Garamond\',Georgia,serif">' +
+    '<h3 id="lgmT" style="margin:0 0 8px;font-family:\'Cormorant Garamond\',Georgia,serif;font-style:italic;font-weight:700;font-size:26px">Before you listen</h3>' +
+    '<p style="margin:0 0 10px;font-size:16.5px;line-height:1.45">A phone\'s or tablet\'s own speaker can\'t play a guitar\'s low notes, and a small laptop speaker only some of them, so the sound will be thinner than the real guitar. Use headphones or a good speaker to hear the differences.</p>' +
+    '<p style="margin:0 0 10px;font-size:16.5px;line-height:1.45">On iPhone and iPad, silent mode can mute the sound: turn it off, or use headphones.</p>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-size:15px;color:#6e5436"><input type="checkbox" id="lgmNo" style="width:18px;height:18px;accent-color:#9b3a20"> Don\'t show this again</label>' +
+    '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" id="lgmGo" style="font:inherit;font-size:16px;min-height:44px;padding:8px 22px;border-radius:6px;border:1px solid #9b3a20;background:#9b3a20;color:#f6ecd3;cursor:pointer">Continue</button></div></div>';
+  var show = function () {
+    document.body.appendChild(box);
+    var go = document.getElementById('lgmGo'); go.focus();
+    go.addEventListener('click', function () {
+      try { if (document.getElementById('lgmNo').checked) localStorage.setItem('lg-speaker-ok', '1'); sessionStorage.setItem('lg-speaker-seen', '1'); } catch (e) {}
+      box.remove();
+    });
+  };
+  if (document.body) show(); else addEventListener('DOMContentLoaded', show);
 })();
 </script>
 </body>

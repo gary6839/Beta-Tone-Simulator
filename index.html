@@ -1011,7 +1011,7 @@
 
     </div>
 
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.09-b56 (from Build 2026.12.03-1)</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Beta build 2026.12.09-b57 (from Build 2026.12.03-1)</span></div>
 
     <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the Tone and Volume knobs -->
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
@@ -2711,7 +2711,7 @@
   document.addEventListener('click', function () { setTimeout(check, 0); }); document.addEventListener('input', check);
   btn.addEventListener('click', function () {
     var s = state(), d = { gid: gid, pos: Q.pos, type: document.getElementById('pType').value, dcr: +document.getElementById('pickup').value,
-      pot: +s.pot, cap: ['.015', '.022', '.047'][+s.capI], pf: +s.pf, len: +s.len, bleed: JSON.parse(s.bleed) };
+      pot: +s.pot, cap: ['.015', '.022', '.047'][+s.capI], pf: s.pf === start.pf ? null : +s.pf, len: +s.len, bleed: JSON.parse(s.bleed) };
     location.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#apply/' + encodeURIComponent(JSON.stringify(d));
   });
 })();
